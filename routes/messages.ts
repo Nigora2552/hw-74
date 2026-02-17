@@ -7,6 +7,10 @@ const path = './messages'
 
 
 messagesRouter.post('/', async (req: Request, res: Response) => {
+
+    if (!req.body.message) {
+        return res.status(400).send({error: 'Please enter a message!'})
+    }
     try {
         const newPost = {
             message: req.body.message,
@@ -15,7 +19,7 @@ messagesRouter.post('/', async (req: Request, res: Response) => {
 
         const fileName = `./${new Date().toISOString()}.txt`
         await fs.writeFile(`${path}/${fileName}`, JSON.stringify(newPost))
-        res.send(newPost)
+        return res.send(newPost)
     } catch (err) {
         console.log(err)
     }
@@ -27,7 +31,7 @@ messagesRouter.get('/', (_req: Request, res: Response) => {
         try {
             const files = await fs.readdir(path);
             const lastFive = files.slice(-5);
-            res.send(path + '/' + lastFive)
+            return res.send(path + '/' + lastFive)
         } catch (error) {
             console.log(error)
         }
